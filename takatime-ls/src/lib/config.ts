@@ -18,6 +18,17 @@ export const BIN_DIR = path.join(os.homedir(), ".takatime", "bin")
 export interface TakaConfig {
   MONGO_URI: string
   VERSION: string
+
+  /**
+   * takaweb address, logs go there through the bridge instead of to MONGO_URI when set with a token
+   */
+  TAKAWEB_URL?: string
+
+  /**
+   * device token from `takaweb token create`
+   */
+  TAKAWEB_TOKEN?: string
+
   [key: string]: unknown
 }
 
@@ -29,7 +40,12 @@ export interface TakaConfig {
  */
 export const readConfig = (): TakaConfig => {
   // default config
-  const DEFAULT_CONFIG: TakaConfig = { MONGO_URI: "", VERSION: BINARY_VERSION }
+  const DEFAULT_CONFIG: TakaConfig = {
+    MONGO_URI: "",
+    TAKAWEB_URL: "",
+    TAKAWEB_TOKEN: "",
+    VERSION: BINARY_VERSION,
+  }
 
   // config missing, create default
   if (!fs.existsSync(CONFIG_PATH)) {
@@ -48,6 +64,23 @@ export const readConfig = (): TakaConfig => {
  */
 export const writeConfig = (config: TakaConfig) => {
   fs.writeFileSync(CONFIG_PATH, JSON.stringify(config, null, 4))
+}
+
+/**
+ * keeps the config readable by the current user only, it holds credentials
+ *
+ * @returns {boolean} whether its permissions had to be tightened
+ */
+export const restrictConfig = (): boolean => {
+  // windows has no unix permissions, the user profile already keeps others out
+  if (process.platform === "win32") return false
+
+  const mode = fs.statSync(CONFIG_PATH).mode & 0o777
+  if (!(mode & 0o077)) return false
+
+  fs.chmodSync(CONFIG_PATH, mode & 0o700)
+
+  return true
 }
 
 /**
