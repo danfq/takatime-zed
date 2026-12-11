@@ -25,10 +25,11 @@ Your editor, your database, your data.
 
 ## ✨ Features
 
-- **Zero setup in Zed:** install the extension, point it at a MongoDB and start coding.
+- **Zero setup in Zed:** install the extension, point it at your TakaWeb or a MongoDB and start coding.
 - **Accurate time:** counts the real time between your edits and skips idle gaps, instead of crediting a fixed block per keystroke.
 - **Every language:** tracks any file Zed can open, from Rust to Markdown.
 - **Self-hosted:** heartbeats go straight to your own MongoDB, nothing passes through a third party.
+- **TakaWeb ready:** log to your own [TakaWeb](https://github.com/danfq/TakaWeb) over HTTPS with just its address and a device token, no database credentials on your machine.
 - **Shared setup:** uses the same `~/.takatime.json` and binaries as the TakaTime plugins for VS Code, JetBrains and Neovim.
 - **Offline friendly:** failed uploads are retried, and setup quietly retries in the background until you're back online.
 - **Always up to date:** new upstream TakaTime releases are picked up automatically.
@@ -36,7 +37,7 @@ Your editor, your database, your data.
 ## 📋 Requirements
 
 - [Zed](https://zed.dev)
-- A MongoDB instance, local or hosted (see [Setting up MongoDB](#-setting-up-mongodb))
+- A [TakaWeb](https://github.com/danfq/TakaWeb) instance (see [Logging to TakaWeb](#-logging-to-takaweb)), or a MongoDB instance, local or hosted (see [Setting up MongoDB](#-setting-up-mongodb))
 - One of the supported platforms:
 
 | Platform | Architecture                       |
@@ -49,7 +50,7 @@ Your editor, your database, your data.
 
 1. Open Zed's extensions page (`zed: extensions`).
 2. Search for **TakaTime** and click **Install**.
-3. Open any file. TakaTime creates `~/.takatime.json` and asks you to set your MongoDB URI.
+3. Open any file. TakaTime creates `~/.takatime.json` and asks you where to log: your TakaWeb, or your MongoDB.
 
 ## ⚙️ Configuration
 
@@ -57,20 +58,42 @@ TakaTime reads its settings from `~/.takatime.json`, shared with every other Tak
 
 ```json
 {
-  "MONGO_URI": "mongodb://user:password@your-host:27017/takatime?authSource=takatime",
+  "TAKAWEB_URL": "https://taka.example.com",
+  "TAKAWEB_TOKEN": "takaweb_...",
+  "MONGO_URI": "",
   "VERSION": "v2.3.1"
 }
 ```
 
-| Key         | Description                                                                     |
-| ----------- | ------------------------------------------------------------------------------- |
-| `MONGO_URI` | Your MongoDB connection string (`mongodb://` or `mongodb+srv://`).              |
-| `VERSION`   | The TakaTime binary version in use. Managed automatically, no need to touch it. |
+| Key             | Description                                                                              |
+| --------------- | ---------------------------------------------------------------------------------------- |
+| `TAKAWEB_URL`   | Your TakaWeb address. With `TAKAWEB_TOKEN`, logs go there instead of to `MONGO_URI`.     |
+| `TAKAWEB_TOKEN` | The token TakaWeb gave this device.                                                      |
+| `MONGO_URI`     | Your MongoDB connection string (`mongodb://` or `mongodb+srv://`), used without TakaWeb. |
+| `VERSION`       | The TakaTime binary version in use. Managed automatically, no need to touch it.          |
 
-Changes are picked up within a few seconds, without restarting Zed.
+Set either the two TakaWeb keys or `MONGO_URI`. Changes are picked up within a few seconds, without restarting Zed.
 
 > [!TIP]
 > TakaTime always writes to the `takatime` database. Give it a dedicated user with the `readWrite` role on that database instead of your admin credentials.
+
+## 🌐 Logging to TakaWeb
+
+[TakaWeb](https://github.com/danfq/TakaWeb) is a self-hosted dashboard for your TakaTime data. With its bridge on, Zed logs to it over HTTPS, so your database never has to be reachable from your machine.
+
+1. On the server, create a token for this device:
+
+   ```sh
+   docker compose exec takaweb takaweb token create laptop
+   ```
+
+2. Set `TAKAWEB_URL` and `TAKAWEB_TOKEN` in `~/.takatime.json`.
+
+That's it. TakaTime checks the connection right away and tells you if the token is refused. The address has to use `https://`, except for `localhost`.
+
+- **Your token stays private:** once `~/.takatime.json` holds a token, TakaTime makes it readable by you only.
+- **Nothing is lost offline:** logs wait in TakaTime's queue on your machine until TakaWeb takes them.
+- **One token per device:** a lost laptop can be cut off on the server with `takaweb token revoke`, without touching your other machines.
 
 ## 🗄️ Setting up MongoDB
 
@@ -149,6 +172,9 @@ flowchart LR
     zed["Zed"] -- "LSP over stdio" --> ls["takatime-ls<br/>(Node)"]
     ls -- "spawns" --> upload["taka-upload<br/>(Go)"]
     upload -- "inserts" --> mongo[("MongoDB")]
+    upload -. "inserts, with TakaWeb" .-> gateway["gateway<br/>(in takatime-ls)"]
+    gateway -- "HTTPS, device token" --> takaweb["TakaWeb"]
+    takaweb -- "inserts" --> mongo
     dashboard["taka-dashboard<br/>(Go)"] -- "reads" --> mongo
 ```
 
@@ -156,6 +182,7 @@ flowchart LR
 2. On first run, `takatime-ls` downloads the pinned TakaTime binaries into `~/.takatime/bin`.
 3. Every edit and save adds the time since your last activity, skipping gaps longer than 2 minutes.
 4. Tracked time is uploaded through `taka-upload` every minute, when you switch files and when Zed shuts down.
+5. With TakaWeb set, `takatime-ls` runs a small gateway on `127.0.0.1` that stands in for MongoDB: `taka-upload` talks to it as usual, and it sends the logs on to TakaWeb. It takes nothing but new logs. Time uploaded while Zed shuts down waits in the queue until the next session.
 
 ### What gets sent
 
@@ -163,12 +190,15 @@ Only the file path, project name, duration, editor name and timestamp. **File co
 
 ## 🩺 Troubleshooting
 
-| Problem                                   | Fix                                                                                   |
-| ----------------------------------------- | ------------------------------------------------------------------------------------- |
-| "Set MONGO_URI" notification              | Add your connection string to `~/.takatime.json`.                                     |
-| "Isn't a valid MongoDB connection string" | The URI must start with `mongodb://` or `mongodb+srv://`.                             |
-| "Couldn't install binaries"               | Check your connection. TakaTime retries every 5 minutes on its own.                   |
-| No time showing up                        | Run `dev: open language server logs`, pick `takatime` and look for `takatime active`. |
+| Problem                                                        | Fix                                                                                   |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| "Set TAKAWEB_URL and TAKAWEB_TOKEN, or MONGO_URI" notification | Set where to log in `~/.takatime.json`, see [Configuration](#-configuration).         |
+| "TakaWeb refused TAKAWEB_TOKEN"                                | The token is wrong or was revoked. Create a new one with `takaweb token create`.      |
+| "Has to be an https:// address"                                | Use your TakaWeb's `https://` address. Plain `http://` only works for `localhost`.    |
+| "TakaWeb isn't taking logs right now"                          | Turn on the bridge on your TakaWeb, see its guide. Logs are kept until then.          |
+| "Isn't a valid MongoDB connection string"                      | The URI must start with `mongodb://` or `mongodb+srv://`.                             |
+| "Couldn't install binaries"                                    | Check your connection. TakaTime retries every 5 minutes on its own.                   |
+| No time showing up                                             | Run `dev: open language server logs`, pick `takatime` and look for `takatime active`. |
 
 ## 🛠️ Development
 
@@ -184,9 +214,11 @@ takatime-zed/
 ├── extension.toml       # Zed extension manifest
 ├── src/lib.rs           # WASM shim: installs and launches takatime-ls
 ├── takatime-ls/         # the language server, published to npm
-│   └── src/
-│       ├── server.ts    # LSP entry
-│       └── lib/         # config, setup, binaries and heartbeats
+│   ├── src/
+│   │   ├── server.ts    # LSP entry
+│   │   └── lib/         # config, setup, binaries, heartbeats and the TakaWeb bridge
+│   ├── tests/           # bun tests, with recorded taka-upload traffic in fixtures/wire
+│   └── scripts/wire/    # records what taka-upload sends to MongoDB
 └── scripts/             # release tooling
 ```
 
@@ -216,6 +248,24 @@ takatime-zed/
 3. Run `zed: install dev extension` and pick this folder.
 
 Logs from the language server show up under `dev: open language server logs`.
+
+### Testing
+
+```sh
+cd takatime-ls
+bun run test
+```
+
+Some tests run the real `taka-upload` when it is in `~/.takatime/bin`, and are skipped otherwise.
+
+`tests/fixtures/wire` holds real traffic between `taka-upload` and MongoDB, which the bridge's tests are checked against. To record it again, for example after a TakaTime update (needs Docker):
+
+```sh
+bun run wire:record           # every scenario
+bun run wire:record rejected  # only some
+```
+
+It runs a throwaway MongoDB on `127.0.0.1:27018` and removes it again once done.
 
 ### Releasing
 
