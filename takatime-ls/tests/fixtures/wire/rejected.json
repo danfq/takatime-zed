@@ -1,0 +1,193 @@
+{
+  "scenario": "rejected",
+  "description": "An insert the server refuses keeps the entry queued, and the next run sends it again.",
+  "takaUpload": "v2.3.1",
+  "runs": [
+    {
+      "description": "Signs in as a read-only user, so the insert is refused.",
+      "user": "reader",
+      "exitCode": 0,
+      "queued": 1,
+      "stored": 0,
+      "messages": [
+        {
+          "connection": 0,
+          "from": "client",
+          "summary": "query admin.$cmd isMaster",
+          "data": "+QAAAAMAAAAAAAAA1AcAAAQAAABhZG1pbi4kY21kAAAAAAD/////0gAAABBpc01hc3RlcgABAAAACGhlbGxvT2sAAQRjb21wcmVzc2lvbgAFAAAAAANjbGllbnQAiAAAAANkcml2ZXIAMgAAAAJuYW1lABAAAABtb25nby1nby1kcml2ZXIAAnZlcnNpb24ABgAAADIuNC4xAAADb3MALgAAAAJ0eXBlAAcAAABkYXJ3aW4AAmFyY2hpdGVjdHVyZQAGAAAAYXJtNjQAAAJwbGF0Zm9ybQAJAAAAZ28xLjI1LjMAABJtYXhUaW1lTVMAMHUAAAAAAAAA"
+        },
+        {
+          "connection": 0,
+          "from": "server",
+          "summary": "reply ok",
+          "data": "SQEAAEAAAAADAAAAAQAAAAgAAAAAAAAAAAAAAAAAAAABAAAAJQEAAAhoZWxsb09rAAEIaXNtYXN0ZXIAAQN0b3BvbG9neVZlcnNpb24ALQAAAAdwcm9jZXNzSWQAaxt0ULgX70tjQEqREmNvdW50ZXIAAAAAAAAAAAAAEG1heEJzb25PYmplY3RTaXplAAAAAAEQbWF4TWVzc2FnZVNpemVCeXRlcwAAbNwCEG1heFdyaXRlQmF0Y2hTaXplAKCGAQAJbG9jYWxUaW1lAL9rPmOiAQAAEGxvZ2ljYWxTZXNzaW9uVGltZW91dE1pbnV0ZXMAHgAAABBjb25uZWN0aW9uSWQAEwAAABBtaW5XaXJlVmVyc2lvbgAAAAAAEG1heFdpcmVWZXJzaW9uABwAAAAIcmVhZE9ubHkAAAFvawAAAAAAAADwPwA="
+        },
+        {
+          "connection": 0,
+          "from": "client",
+          "summary": "msg hello admin flags 65536",
+          "data": "lAAAAAQAAAAAAAAA3QcAAAAAAQAAfwAAABBoZWxsbwABAAAACGhlbGxvT2sAAQN0b3BvbG9neVZlcnNpb24ALQAAAAdwcm9jZXNzSWQAaxt0ULgX70tjQEqREmNvdW50ZXIAAAAAAAAAAAAAEm1heEF3YWl0VGltZU1TABAnAAAAAAAAAiRkYgAGAAAAYWRtaW4AAA=="
+        },
+        {
+          "connection": 1,
+          "from": "client",
+          "summary": "query admin.$cmd isMaster",
+          "data": "1AEAAAgAAAAAAAAA1AcAAAQAAABhZG1pbi4kY21kAAAAAAD/////rQEAABBpc01hc3RlcgABAAAACGhlbGxvT2sAAQJzYXNsU3VwcG9ydGVkTWVjaHMADQAAAGFkbWluLnJlYWRlcgADc3BlY3VsYXRpdmVBdXRoZW50aWNhdGUAnQAAABBzYXNsU3RhcnQAAQAAAAJtZWNoYW5pc20ADgAAAFNDUkFNLVNIQS0yNTYABXBheWxvYWQALgAAAABuLCxuPXJlYWRlcixyPU1LRXczMXZMbVNYWTlUMmpFQWI2cDYxZ3A1eHdLQmVxAmRiAAYAAABhZG1pbgADb3B0aW9ucwAZAAAACHNraXBFbXB0eUV4Y2hhbmdlAAEAAARjb21wcmVzc2lvbgAFAAAAAANjbGllbnQAiAAAAANkcml2ZXIAMgAAAAJuYW1lABAAAABtb25nby1nby1kcml2ZXIAAnZlcnNpb24ABgAAADIuNC4xAAADb3MALgAAAAJ0eXBlAAcAAABkYXJ3aW4AAmFyY2hpdGVjdHVyZQAGAAAAYXJtNjQAAAJwbGF0Zm9ybQAJAAAAZ28xLjI1LjMAABJtYXhUaW1lTVMAMHUAAAAAAAAA"
+        },
+        {
+          "connection": 2,
+          "from": "client",
+          "summary": "query admin.$cmd isMaster",
+          "data": "+QAAAAYAAAAAAAAA1AcAAAQAAABhZG1pbi4kY21kAAAAAAD/////0gAAABBpc01hc3RlcgABAAAACGhlbGxvT2sAAQRjb21wcmVzc2lvbgAFAAAAAANjbGllbnQAiAAAAANkcml2ZXIAMgAAAAJuYW1lABAAAABtb25nby1nby1kcml2ZXIAAnZlcnNpb24ABgAAADIuNC4xAAADb3MALgAAAAJ0eXBlAAcAAABkYXJ3aW4AAmFyY2hpdGVjdHVyZQAGAAAAYXJtNjQAAAJwbGF0Zm9ybQAJAAAAZ28xLjI1LjMAABJtYXhUaW1lTVMAMHUAAAAAAAAA"
+        },
+        {
+          "connection": 2,
+          "from": "server",
+          "summary": "reply ok",
+          "data": "SQEAAEEAAAAGAAAAAQAAAAgAAAAAAAAAAAAAAAAAAAABAAAAJQEAAAhoZWxsb09rAAEIaXNtYXN0ZXIAAQN0b3BvbG9neVZlcnNpb24ALQAAAAdwcm9jZXNzSWQAaxt0ULgX70tjQEqREmNvdW50ZXIAAAAAAAAAAAAAEG1heEJzb25PYmplY3RTaXplAAAAAAEQbWF4TWVzc2FnZVNpemVCeXRlcwAAbNwCEG1heFdyaXRlQmF0Y2hTaXplAKCGAQAJbG9jYWxUaW1lAMJrPmOiAQAAEGxvZ2ljYWxTZXNzaW9uVGltZW91dE1pbnV0ZXMAHgAAABBjb25uZWN0aW9uSWQAFAAAABBtaW5XaXJlVmVyc2lvbgAAAAAAEG1heFdpcmVWZXJzaW9uABwAAAAIcmVhZE9ubHkAAAFvawAAAAAAAADwPwA="
+        },
+        {
+          "connection": 1,
+          "from": "server",
+          "summary": "reply ok",
+          "data": "RgIAAEMAAAAIAAAAAQAAAAgAAAAAAAAAAAAAAAAAAAABAAAAIgIAAAhoZWxsb09rAAEIaXNtYXN0ZXIAAQN0b3BvbG9neVZlcnNpb24ALQAAAAdwcm9jZXNzSWQAaxt0ULgX70tjQEqREmNvdW50ZXIAAAAAAAAAAAAAEG1heEJzb25PYmplY3RTaXplAAAAAAEQbWF4TWVzc2FnZVNpemVCeXRlcwAAbNwCEG1heFdyaXRlQmF0Y2hTaXplAKCGAQAJbG9jYWxUaW1lAMJrPmOiAQAAEGxvZ2ljYWxTZXNzaW9uVGltZW91dE1pbnV0ZXMAHgAAABBjb25uZWN0aW9uSWQAFQAAABBtaW5XaXJlVmVyc2lvbgAAAAAAEG1heFdpcmVWZXJzaW9uABwAAAAIcmVhZE9ubHkAAARzYXNsU3VwcG9ydGVkTWVjaHMALQAAAAIwAA4AAABTQ1JBTS1TSEEtMjU2AAIxAAwAAABTQ1JBTS1TSEEtMQAAA3NwZWN1bGF0aXZlQXV0aGVudGljYXRlAKMAAAAQY29udmVyc2F0aW9uSWQAAQAAAAhkb25lAAAFcGF5bG9hZAB1AAAAAHI9TUtFdzMxdkxtU1hZOVQyakVBYjZwNjFncDV4d0tCZXFRVnFFUVNmSVQxK3JmbTM1YTJhV0NXR2Y2QkRINVJ5KyxzPXF2VElTQjYwK1Y3UFRCQk4zdGQzOXluZmlBQ0FhNXJ2SXNENlp3PT0saT0xNTAwMAABb2sAAAAAAAAA8D8A"
+        },
+        {
+          "connection": 1,
+          "from": "client",
+          "summary": "msg saslContinue admin",
+          "data": "6AAAAAkAAAAAAAAA3QcAAAAAAAAA0wAAABBzYXNsQ29udGludWUAAQAAABBjb252ZXJzYXRpb25JZAABAAAABXBheWxvYWQAeAAAAABjPWJpd3Mscj1NS0V3MzF2TG1TWFk5VDJqRUFiNnA2MWdwNXh3S0JlcVFWcUVRU2ZJVDErcmZtMzVhMmFXQ1dHZjZCREg1UnkrLHA9Y1JyOHBzUDU2YXc5NVhsZDhWclYvMkR4NHpVL1pUdE02Q293Y2Nwc0JqYz0SbWF4VGltZU1TACx1AAAAAAAAAiRkYgAGAAAAYWRtaW4AAA=="
+        },
+        {
+          "connection": 1,
+          "from": "server",
+          "summary": "msg ok",
+          "data": "fQAAAEQAAAAJAAAA3QcAAAAAAAAAaAAAABBjb252ZXJzYXRpb25JZAABAAAACGRvbmUAAQVwYXlsb2FkAC4AAAAAdj1hOHpxQnIrcEJIM1Q5NTcyWUNQWmJUTXdwbWYzVzc4VytubFFIaUdpR1BJPQFvawAAAAAAAADwPwA="
+        },
+        {
+          "connection": 1,
+          "from": "client",
+          "summary": "msg insert takatime.logs documents[1]",
+          "data": "nAEAAAEAAAAAAAAA3QcAAAAAAAAAaQAAAAJpbnNlcnQABQAAAGxvZ3MACG9yZGVyZWQAAQNsc2lkAB4AAAAFaWQAEAAAAAQsUc9ZB/RDtpmb3bwQ8Jc6ABJtYXhUaW1lTVMABycAAAAAAAACJGRiAAkAAAB0YWthdGltZQAAAR0BAABkb2N1bWVudHMADwEAAAdfaWQAaxt0VJQcpBYIMXZaAm5hbWUAVwAAAC92YXIvZm9sZGVycy9tXy84eTA2MnZ4eDVxMWQ1Z3Zwcnc5NHRrYzQwMDAwZ24vVC90YWthd2ViLXdpcmUtcTl4eXEwL3dpcmUvc3JjL2luZGV4LnRzAAJwcm9qZWN0AAUAAAB3aXJlAAl0aW1lc3RhbXAAvGs+Y6IBAAABZHVyYXRpb24AAAAAAAAAPkACZGF0ZQALAAAAMjAyNi0xMi0xMQACbGFuZ3VhZ2UACwAAAFR5cGVTY3JpcHQAAm9zAAcAAABkYXJ3aW4AAmdpdEJyYW5jaAAFAAAAbWFpbgACZWRpdG9yAAQAAABaZWQAAA=="
+        },
+        {
+          "connection": 1,
+          "from": "server",
+          "summary": "msg error Unauthorized",
+          "data": "BQEAAEUAAAABAAAA3QcAAAAAAAAA8AAAAAFvawAAAAAAAAAAAAJlcnJtc2cArgAAAG5vdCBhdXRob3JpemVkIG9uIHRha2F0aW1lIHRvIGV4ZWN1dGUgY29tbWFuZCB7IGluc2VydDogImxvZ3MiLCBvcmRlcmVkOiB0cnVlLCBsc2lkOiB7IGlkOiBVVUlEKCIyYzUxY2Y1OS0wN2Y0LTQzYjYtOTk5Yi1kZGJjMTBmMDk3M2EiKSB9LCBtYXhUaW1lTVM6IDk5OTEsICRkYjogInRha2F0aW1lIiB9ABBjb2RlAA0AAAACY29kZU5hbWUADQAAAFVuYXV0aG9yaXplZAAA"
+        },
+        {
+          "connection": 1,
+          "from": "client",
+          "summary": "msg endSessions admin",
+          "data": "bwAAAAoAAAAAAAAA3QcAAAAAAAAAWgAAAARlbmRTZXNzaW9ucwAmAAAAAzAAHgAAAAVpZAAQAAAABCxRz1kH9EO2mZvdvBDwlzoAABJtYXhUaW1lTVMABCcAAAAAAAACJGRiAAYAAABhZG1pbgAA"
+        },
+        {
+          "connection": 1,
+          "from": "server",
+          "summary": "msg ok",
+          "data": "JgAAAEYAAAAKAAAA3QcAAAAAAAAAEQAAAAFvawAAAAAAAADwPwA="
+        },
+        {
+          "connection": 0,
+          "from": "server",
+          "summary": "msg error ClientDisconnect",
+          "data": "dQAAAEcAAAAEAAAA3QcAAAAAAAAAYAAAAAFvawAAAAAAAAAAAAJlcnJtc2cAGgAAAG9wZXJhdGlvbiB3YXMgaW50ZXJydXB0ZWQAEGNvZGUAFwEAAAJjb2RlTmFtZQARAAAAQ2xpZW50RGlzY29ubmVjdAAA"
+        }
+      ]
+    },
+    {
+      "description": "Signs in as a writer and sends the kept entry along with its own.",
+      "user": "recorder",
+      "exitCode": 0,
+      "queued": 0,
+      "stored": 2,
+      "messages": [
+        {
+          "connection": 0,
+          "from": "client",
+          "summary": "query admin.$cmd isMaster",
+          "data": "+QAAAAMAAAAAAAAA1AcAAAQAAABhZG1pbi4kY21kAAAAAAD/////0gAAABBpc01hc3RlcgABAAAACGhlbGxvT2sAAQRjb21wcmVzc2lvbgAFAAAAAANjbGllbnQAiAAAAANkcml2ZXIAMgAAAAJuYW1lABAAAABtb25nby1nby1kcml2ZXIAAnZlcnNpb24ABgAAADIuNC4xAAADb3MALgAAAAJ0eXBlAAcAAABkYXJ3aW4AAmFyY2hpdGVjdHVyZQAGAAAAYXJtNjQAAAJwbGF0Zm9ybQAJAAAAZ28xLjI1LjMAABJtYXhUaW1lTVMAMHUAAAAAAAAA"
+        },
+        {
+          "connection": 0,
+          "from": "server",
+          "summary": "reply ok",
+          "data": "SQEAAEkAAAADAAAAAQAAAAgAAAAAAAAAAAAAAAAAAAABAAAAJQEAAAhoZWxsb09rAAEIaXNtYXN0ZXIAAQN0b3BvbG9neVZlcnNpb24ALQAAAAdwcm9jZXNzSWQAaxt0ULgX70tjQEqREmNvdW50ZXIAAAAAAAAAAAAAEG1heEJzb25PYmplY3RTaXplAAAAAAEQbWF4TWVzc2FnZVNpemVCeXRlcwAAbNwCEG1heFdyaXRlQmF0Y2hTaXplAKCGAQAJbG9jYWxUaW1lAOVrPmOiAQAAEGxvZ2ljYWxTZXNzaW9uVGltZW91dE1pbnV0ZXMAHgAAABBjb25uZWN0aW9uSWQAFgAAABBtaW5XaXJlVmVyc2lvbgAAAAAAEG1heFdpcmVWZXJzaW9uABwAAAAIcmVhZE9ubHkAAAFvawAAAAAAAADwPwA="
+        },
+        {
+          "connection": 0,
+          "from": "client",
+          "summary": "msg hello admin flags 65536",
+          "data": "lAAAAAQAAAAAAAAA3QcAAAAAAQAAfwAAABBoZWxsbwABAAAACGhlbGxvT2sAAQN0b3BvbG9neVZlcnNpb24ALQAAAAdwcm9jZXNzSWQAaxt0ULgX70tjQEqREmNvdW50ZXIAAAAAAAAAAAAAEm1heEF3YWl0VGltZU1TABAnAAAAAAAAAiRkYgAGAAAAYWRtaW4AAA=="
+        },
+        {
+          "connection": 1,
+          "from": "client",
+          "summary": "query admin.$cmd isMaster",
+          "data": "+QAAAAYAAAAAAAAA1AcAAAQAAABhZG1pbi4kY21kAAAAAAD/////0gAAABBpc01hc3RlcgABAAAACGhlbGxvT2sAAQRjb21wcmVzc2lvbgAFAAAAAANjbGllbnQAiAAAAANkcml2ZXIAMgAAAAJuYW1lABAAAABtb25nby1nby1kcml2ZXIAAnZlcnNpb24ABgAAADIuNC4xAAADb3MALgAAAAJ0eXBlAAcAAABkYXJ3aW4AAmFyY2hpdGVjdHVyZQAGAAAAYXJtNjQAAAJwbGF0Zm9ybQAJAAAAZ28xLjI1LjMAABJtYXhUaW1lTVMAMHUAAAAAAAAA"
+        },
+        {
+          "connection": 2,
+          "from": "client",
+          "summary": "query admin.$cmd isMaster",
+          "data": "2AEAAAgAAAAAAAAA1AcAAAQAAABhZG1pbi4kY21kAAAAAAD/////sQEAABBpc01hc3RlcgABAAAACGhlbGxvT2sAAQJzYXNsU3VwcG9ydGVkTWVjaHMADwAAAGFkbWluLnJlY29yZGVyAANzcGVjdWxhdGl2ZUF1dGhlbnRpY2F0ZQCfAAAAEHNhc2xTdGFydAABAAAAAm1lY2hhbmlzbQAOAAAAU0NSQU0tU0hBLTI1NgAFcGF5bG9hZAAwAAAAAG4sLG49cmVjb3JkZXIscj0vK2R1UXF6Nm1rQU92b2dlaUMrUzJGOFJUMkNTNllsUgJkYgAGAAAAYWRtaW4AA29wdGlvbnMAGQAAAAhza2lwRW1wdHlFeGNoYW5nZQABAAAEY29tcHJlc3Npb24ABQAAAAADY2xpZW50AIgAAAADZHJpdmVyADIAAAACbmFtZQAQAAAAbW9uZ28tZ28tZHJpdmVyAAJ2ZXJzaW9uAAYAAAAyLjQuMQAAA29zAC4AAAACdHlwZQAHAAAAZGFyd2luAAJhcmNoaXRlY3R1cmUABgAAAGFybTY0AAACcGxhdGZvcm0ACQAAAGdvMS4yNS4zAAASbWF4VGltZU1TADB1AAAAAAAAAA=="
+        },
+        {
+          "connection": 2,
+          "from": "server",
+          "summary": "reply ok",
+          "data": "RgIAAEsAAAAIAAAAAQAAAAgAAAAAAAAAAAAAAAAAAAABAAAAIgIAAAhoZWxsb09rAAEIaXNtYXN0ZXIAAQN0b3BvbG9neVZlcnNpb24ALQAAAAdwcm9jZXNzSWQAaxt0ULgX70tjQEqREmNvdW50ZXIAAAAAAAAAAAAAEG1heEJzb25PYmplY3RTaXplAAAAAAEQbWF4TWVzc2FnZVNpemVCeXRlcwAAbNwCEG1heFdyaXRlQmF0Y2hTaXplAKCGAQAJbG9jYWxUaW1lAOlrPmOiAQAAEGxvZ2ljYWxTZXNzaW9uVGltZW91dE1pbnV0ZXMAHgAAABBjb25uZWN0aW9uSWQAFwAAABBtaW5XaXJlVmVyc2lvbgAAAAAAEG1heFdpcmVWZXJzaW9uABwAAAAIcmVhZE9ubHkAAARzYXNsU3VwcG9ydGVkTWVjaHMALQAAAAIwAA4AAABTQ1JBTS1TSEEtMjU2AAIxAAwAAABTQ1JBTS1TSEEtMQAAA3NwZWN1bGF0aXZlQXV0aGVudGljYXRlAKMAAAAQY29udmVyc2F0aW9uSWQAAQAAAAhkb25lAAAFcGF5bG9hZAB1AAAAAHI9LytkdVFxejZta0FPdm9nZWlDK1MyRjhSVDJDUzZZbFJCdlpCS0pIMjcwNFdFOFZ6V29HUkpxaFJ4OWtiS1NXdSxzPWRGdkNRN0JFcWkyL3FudnNDVXY2OGlyQXFUMi82a2E0c0NhUzV3PT0saT0xNTAwMAABb2sAAAAAAAAA8D8A"
+        },
+        {
+          "connection": 1,
+          "from": "server",
+          "summary": "reply ok",
+          "data": "SQEAAEoAAAAGAAAAAQAAAAgAAAAAAAAAAAAAAAAAAAABAAAAJQEAAAhoZWxsb09rAAEIaXNtYXN0ZXIAAQN0b3BvbG9neVZlcnNpb24ALQAAAAdwcm9jZXNzSWQAaxt0ULgX70tjQEqREmNvdW50ZXIAAAAAAAAAAAAAEG1heEJzb25PYmplY3RTaXplAAAAAAEQbWF4TWVzc2FnZVNpemVCeXRlcwAAbNwCEG1heFdyaXRlQmF0Y2hTaXplAKCGAQAJbG9jYWxUaW1lAOlrPmOiAQAAEGxvZ2ljYWxTZXNzaW9uVGltZW91dE1pbnV0ZXMAHgAAABBjb25uZWN0aW9uSWQAGAAAABBtaW5XaXJlVmVyc2lvbgAAAAAAEG1heFdpcmVWZXJzaW9uABwAAAAIcmVhZE9ubHkAAAFvawAAAAAAAADwPwA="
+        },
+        {
+          "connection": 2,
+          "from": "client",
+          "summary": "msg saslContinue admin",
+          "data": "6AAAAAkAAAAAAAAA3QcAAAAAAAAA0wAAABBzYXNsQ29udGludWUAAQAAABBjb252ZXJzYXRpb25JZAABAAAABXBheWxvYWQAeAAAAABjPWJpd3Mscj0vK2R1UXF6Nm1rQU92b2dlaUMrUzJGOFJUMkNTNllsUkJ2WkJLSkgyNzA0V0U4VnpXb0dSSnFoUng5a2JLU1d1LHA9Y2RSbStLeTFQVWhnaTJzcEdwclVoU1AxMEtJZTZFRElWZEFZSzcyNnR6cz0SbWF4VGltZU1TACx1AAAAAAAAAiRkYgAGAAAAYWRtaW4AAA=="
+        },
+        {
+          "connection": 2,
+          "from": "server",
+          "summary": "msg ok",
+          "data": "fQAAAEwAAAAJAAAA3QcAAAAAAAAAaAAAABBjb252ZXJzYXRpb25JZAABAAAACGRvbmUAAQVwYXlsb2FkAC4AAAAAdj1sMEd4R2VwcmtRdmZIaTBrOXdLd2hFM1dVYlB6ZWwrRVdScGZZMmtlandNPQFvawAAAAAAAADwPwA="
+        },
+        {
+          "connection": 2,
+          "from": "client",
+          "summary": "msg insert takatime.logs documents[2]",
+          "data": "qwIAAAEAAAAAAAAA3QcAAAAAAAAAaQAAAAJpbnNlcnQABQAAAGxvZ3MACG9yZGVyZWQAAQNsc2lkAB4AAAAFaWQAEAAAAARFYipEHJ9CbpqWIxZ2bsMZABJtYXhUaW1lTVMACCcAAAAAAAACJGRiAAkAAAB0YWthdGltZQAAASwCAABkb2N1bWVudHMADwEAAAdfaWQAaxt0VNe0Zg/cCvceAm5hbWUAVwAAAC92YXIvZm9sZGVycy9tXy84eTA2MnZ4eDVxMWQ1Z3Zwcnc5NHRrYzQwMDAwZ24vVC90YWthd2ViLXdpcmUtcTl4eXEwL3dpcmUvc3JjL2luZGV4LnRzAAJwcm9qZWN0AAUAAAB3aXJlAAl0aW1lc3RhbXAAvGs+Y6IBAAABZHVyYXRpb24AAAAAAAAAPkACZGF0ZQALAAAAMjAyNi0xMi0xMQACbGFuZ3VhZ2UACwAAAFR5cGVTY3JpcHQAAm9zAAcAAABkYXJ3aW4AAmdpdEJyYW5jaAAFAAAAbWFpbgACZWRpdG9yAAQAAABaZWQAAA8BAAAHX2lkAGsbdFTXtGYP3Ar3HwJuYW1lAFcAAAAvdmFyL2ZvbGRlcnMvbV8vOHkwNjJ2eHg1cTFkNWd2cHJ3OTR0a2M0MDAwMGduL1QvdGFrYXdlYi13aXJlLXE5eHlxMC93aXJlL3NyYy9pbmRleC50cwACcHJvamVjdAAFAAAAd2lyZQAJdGltZXN0YW1wAORrPmOiAQAAAWR1cmF0aW9uAAAAAAAAAD5AAmRhdGUACwAAADIwMjYtMTItMTEAAmxhbmd1YWdlAAsAAABUeXBlU2NyaXB0AAJvcwAHAAAAZGFyd2luAAJnaXRCcmFuY2gABQAAAG1haW4AAmVkaXRvcgAEAAAAWmVkAAA="
+        },
+        {
+          "connection": 2,
+          "from": "server",
+          "summary": "msg ok, n 2",
+          "data": "LQAAAE0AAAABAAAA3QcAAAAAAAAAGAAAABBuAAIAAAABb2sAAAAAAAAA8D8A"
+        },
+        {
+          "connection": 2,
+          "from": "client",
+          "summary": "msg endSessions admin",
+          "data": "bwAAAAoAAAAAAAAA3QcAAAAAAAAAWgAAAARlbmRTZXNzaW9ucwAmAAAAAzAAHgAAAAVpZAAQAAAABEViKkQcn0JumpYjFnZuwxkAABJtYXhUaW1lTVMAACcAAAAAAAACJGRiAAYAAABhZG1pbgAA"
+        },
+        {
+          "connection": 2,
+          "from": "server",
+          "summary": "msg ok",
+          "data": "JgAAAE4AAAAKAAAA3QcAAAAAAAAAEQAAAAFvawAAAAAAAADwPwA="
+        },
+        {
+          "connection": 0,
+          "from": "server",
+          "summary": "msg error ClientDisconnect",
+          "data": "dQAAAE8AAAAEAAAA3QcAAAAAAAAAYAAAAAFvawAAAAAAAAAAAAJlcnJtc2cAGgAAAG9wZXJhdGlvbiB3YXMgaW50ZXJydXB0ZWQAEGNvZGUAFwEAAAJjb2RlTmFtZQARAAAAQ2xpZW50RGlzY29ubmVjdAAA"
+        }
+      ]
+    }
+  ]
+}
