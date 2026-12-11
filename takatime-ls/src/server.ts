@@ -1,7 +1,7 @@
 import { createConnection, TextDocumentSyncKind } from "vscode-languageserver/node"
 import { fileURLToPath } from "node:url"
 import path from "node:path"
-import { flushHeartbeat, startHeartbeats, trackActivity } from "@/lib/internal/heartbeat"
+import { flushOnShutdown, startHeartbeats, trackActivity } from "@/lib/internal/heartbeat"
 import { ensureReady, watchConfig } from "@/lib/internal/setup"
 
 // connection
@@ -53,8 +53,8 @@ const onActivity = (uri: string) => {
   trackActivity(connection, file, root ? path.basename(root) : "Unknown")
 }
 
-// upload what's left before zed stops the server
-connection.onShutdown(() => flushHeartbeat(connection, true))
+// upload what's left before zed stops the server, waiting for it so the takaweb gateway is still up
+connection.onShutdown(() => flushOnShutdown(connection))
 
 // listen to document changes and saves
 connection.onDidChangeTextDocument((event) => {

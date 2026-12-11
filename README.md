@@ -182,7 +182,7 @@ flowchart LR
 2. On first run, `takatime-ls` downloads the pinned TakaTime binaries into `~/.takatime/bin`.
 3. Every edit and save adds the time since your last activity, skipping gaps longer than 2 minutes.
 4. Tracked time is uploaded through `taka-upload` every minute, when you switch files and when Zed shuts down.
-5. With TakaWeb set, `takatime-ls` runs a small gateway on `127.0.0.1` that stands in for MongoDB: `taka-upload` talks to it as usual, and it sends the logs on to TakaWeb. It takes nothing but new logs. Time uploaded while Zed shuts down waits in the queue until the next session.
+5. With TakaWeb set, `takatime-ls` runs a small gateway on `127.0.0.1` that stands in for MongoDB: `taka-upload` talks to it as usual, and it sends the logs on to TakaWeb. It takes nothing but new logs. When Zed closes, the language server waits a few seconds for the last upload, so it still goes through the gateway.
 
 ### What gets sent
 

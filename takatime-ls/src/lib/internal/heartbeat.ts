@@ -28,24 +28,34 @@ let pending = 0
 let current: { file: string; project: string } | null = null
 
 /**
+ * longest a shutdown waits for the last upload, so zed never hangs on it
+ */
+const SHUTDOWN_WAIT_MS = 5000
+
+/**
  * uploads pending time through `taka-upload`
  *
  * time from failed uploads goes back to pending
  *
  * @param connection lsp connection, used for logging
  * @param force upload anything pending, ignoring the minimum
+ *
+ * @returns {Promise<void>} resolves once the upload finished, or right away when there is none
  */
-export const flushHeartbeat = (connection: Connection, force = false) => {
+export const flushHeartbeat = (connection: Connection, force = false): Promise<void> => {
   // not configured, drop time instead of piling it up
   if (!session.ready) {
     pending = 0
-    return
+    return Promise.resolve()
   }
 
   // whole seconds only, keeping the remainder
   const seconds = Math.floor(pending)
-  if (!current || seconds < (force ? 1 : MIN_SECONDS)) return
+  if (!current || seconds < (force ? 1 : MIN_SECONDS)) return Promise.resolve()
   pending -= seconds
+
+  let done: () => void
+  const finished = new Promise<void>((resolve) => (done = resolve))
 
   // put time back on failure, once
   let settled = false
@@ -53,6 +63,7 @@ export const flushHeartbeat = (connection: Connection, force = false) => {
     if (settled) return
     settled = true
     if (failed) pending += seconds
+    done()
   }
 
   const child = spawn(
@@ -85,7 +96,24 @@ export const flushHeartbeat = (connection: Connection, force = false) => {
   })
 
   child.unref()
+
+  return finished
 }
+
+/**
+ * uploads what is left before the language server stops, waiting for it a little
+ *
+ * the takaweb gateway lives in this process, so an upload still running after it exits would only be queued
+ *
+ * @param connection lsp connection
+ *
+ * @returns {Promise<void>} resolves once uploaded, or after a few seconds at most
+ */
+export const flushOnShutdown = (connection: Connection): Promise<void> =>
+  Promise.race([
+    flushHeartbeat(connection, true),
+    new Promise<void>((resolve) => setTimeout(resolve, SHUTDOWN_WAIT_MS).unref()),
+  ])
 
 /**
  * adds time since the last activity, skipping idle gaps
@@ -103,7 +131,7 @@ export const trackActivity = (connection: Connection, file: string, project: str
   if (gap < IDLE_MS) pending += gap / 1000
 
   // switched files, upload time for the previous one
-  if (current && current.file !== file) flushHeartbeat(connection)
+  if (current && current.file !== file) void flushHeartbeat(connection)
   current = { file, project }
 }
 
@@ -113,5 +141,5 @@ export const trackActivity = (connection: Connection, file: string, project: str
  * @param connection lsp connection
  */
 export const startHeartbeats = (connection: Connection) => {
-  setInterval(() => flushHeartbeat(connection), FLUSH_MS).unref()
+  setInterval(() => void flushHeartbeat(connection), FLUSH_MS).unref()
 }
