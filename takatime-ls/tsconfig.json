@@ -1,5 +1,5 @@
 {
-  "include": ["src"],
+  "include": ["src", "tests", "scripts"],
   "compilerOptions": {
     "target": "es2022",
     "module": "preserve",
@@ -9,7 +9,7 @@
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "types": ["node"],
+    "types": ["node", "bun"],
     "paths": {
       "@/*": ["./src/*"],
     },

@@ -23,11 +23,16 @@
   "scripts": {
     "build": "bun build src/server.ts --target=node --format=cjs --outfile dist/server.js",
     "typecheck": "bun check",
-    "prepublishOnly": "bun run typecheck && bun run build",
+    "test": "bun test",
+    "wire:record": "bun scripts/wire/scenarios.ts",
+    "prepublishOnly": "bun run typecheck && bun run test && bun run build",
     "prepack": "cp ../README.md ../LICENSE ."
   },
   "devDependencies": {
+    "@types/bun": "^1.4.5",
     "@types/node": "^22",
+    "bson": "^6",
+    "mongodb": "^6",
     "prettier": "^3.10.1",
     "typescript": "^5",
     "vscode-languageserver": "^11.0.0"
