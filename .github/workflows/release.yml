@@ -89,6 +89,7 @@ jobs:
         with:
           extension-name: takatime
           push-to: danfq/extensions
-          tag: v${{ steps.version.outputs.version }}
+          # v1 calls it tag-name, without it the action falls back to the pushed ref, which is a branch here
+          tag-name: v${{ steps.version.outputs.version }}
         env:
           COMMITTER_TOKEN: ${{ secrets.COMMITTER_TOKEN }}
