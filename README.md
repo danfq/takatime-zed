@@ -310,10 +310,12 @@ scripts/bump-version.sh <patch|minor|major|x.y.z>
 
 Pushing a version change to `main` stages `takatime-ls` on npm, creates a GitHub release with the bundled language server attached (plus its checksum and a build attestation) and opens a pull request on [zed-industries/extensions](https://github.com/zed-industries/extensions). The staged version goes public once a maintainer approves it with 2FA:
 
-````sh
+```sh
 npm stage list takatime-ls
 npm stage approve <id>
-``` A daily workflow bumps the TakaTime binaries as soon as a new upstream release is fully published.
+```
+
+A daily workflow bumps the TakaTime binaries as soon as a new upstream release is fully published.
 
 ## 🙏 Credits
 
@@ -323,4 +325,3 @@ npm stage approve <id>
 ## 📄 License
 
 [GPL-3.0](LICENSE)
-````
