@@ -9,6 +9,8 @@ on:
 permissions:
   contents: write
   id-token: write
+  # proves the language server attached to each release was built here
+  attestations: write
 
 concurrency:
   group: release
@@ -76,12 +78,30 @@ jobs:
           npm stage publish --access public
           echo "::notice::takatime-ls@$VERSION is staged, approve it with: npm stage list takatime-ls, then npm stage approve <id>"
 
+      # the same bundle npm serves, for anyone pointing zed at a release instead
+      - name: Build release asset
+        if: steps.version.outputs.release
+        working-directory: takatime-ls
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+          cp dist/server.js ../takatime-ls.js
+          cd .. && sha256sum takatime-ls.js >takatime-ls.js.sha256
+
+      - name: Attest release asset
+        if: steps.version.outputs.release
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: takatime-ls.js
+
       - name: Create GitHub release
         if: steps.version.outputs.release
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
-        run: gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes
+        run: |
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes \
+            takatime-ls.js takatime-ls.js.sha256
 
       - name: Update Zed extension
         if: steps.version.outputs.release
