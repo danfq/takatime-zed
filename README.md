@@ -142,6 +142,39 @@ Create a free cluster on [MongoDB Atlas](https://www.mongodb.com/atlas), add a d
 
 </details>
 
+## 📦 Running a specific release
+
+By default, the extension installs the latest [`takatime-ls`](https://www.npmjs.com/package/takatime-ls) from npm. To run a specific version instead, for example to stay on one you know works, every [GitHub release](https://github.com/danfq/takatime-zed/releases) also carries the language server as a single file, `takatime-ls.js`.
+
+1. Download it and check it arrived intact:
+
+   ```sh
+   mkdir -p ~/.takatime/ls && cd ~/.takatime/ls
+   curl -fsSLO https://github.com/danfq/takatime-zed/releases/download/v1.1.0/takatime-ls.js
+   curl -fsSLO https://github.com/danfq/takatime-zed/releases/download/v1.1.0/takatime-ls.js.sha256
+   shasum -a 256 -c takatime-ls.js.sha256
+   ```
+
+2. Point Zed at it in `settings.json`, using the full path to the file:
+
+   ```json
+   "lsp": {
+     "takatime": {
+       "binary": {
+         "path": "node",
+         "arguments": ["/Users/you/.takatime/ls/takatime-ls.js", "--stdio"]
+       }
+     }
+   }
+   ```
+
+3. Restart the language server (`editor: restart language server`).
+
+This runs it on your own Node.js, so you need Node.js 18 or newer on your `PATH`. To update, download the newer release over the old file. Remove the `lsp.takatime` block to go back to the latest version from npm.
+
+> [!TIP]
+> Releases after v1.1.0 are attested by the workflow that built them. With the [GitHub CLI](https://cli.github.com), check that a file really came from this repository with `gh attestation verify takatime-ls.js -R danfq/takatime-zed`.
+
 ## 📊 Dashboard
 
 TakaTime comes with a terminal dashboard. Add it as a Zed task in `~/.config/zed/tasks.json`:
@@ -275,9 +308,9 @@ Versions are kept in sync across `extension.toml`, `Cargo.toml`, `Cargo.lock` an
 scripts/bump-version.sh <patch|minor|major|x.y.z>
 ```
 
-Pushing a version change to `main` stages `takatime-ls` on npm, creates a GitHub release and opens a pull request on [zed-industries/extensions](https://github.com/zed-industries/extensions). The staged version goes public once a maintainer approves it with 2FA:
+Pushing a version change to `main` stages `takatime-ls` on npm, creates a GitHub release with the bundled language server attached (plus its checksum and a build attestation) and opens a pull request on [zed-industries/extensions](https://github.com/zed-industries/extensions). The staged version goes public once a maintainer approves it with 2FA:
 
-```sh
+````sh
 npm stage list takatime-ls
 npm stage approve <id>
 ``` A daily workflow bumps the TakaTime binaries as soon as a new upstream release is fully published.
@@ -290,3 +323,4 @@ npm stage approve <id>
 ## 📄 License
 
 [GPL-3.0](LICENSE)
+````
