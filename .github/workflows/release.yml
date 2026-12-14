@@ -57,7 +57,7 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
 
-      - name: Publish language server
+      - name: Stage language server
         if: steps.version.outputs.release
         working-directory: takatime-ls
         env:
@@ -69,10 +69,12 @@ jobs:
             exit 0
           fi
 
-          # trusted publishing needs npm 11.5.1+
+          # the trusted publisher may only stage, a maintainer approves it with 2fa before it goes public
+          # staging needs a recent npm, trusted publishing alone needed 11.5.1+
           npm install -g npm@latest
           bun install --frozen-lockfile
-          npm publish --access public
+          npm stage publish --access public
+          echo "::notice::takatime-ls@$VERSION is staged, approve it with: npm stage list takatime-ls, then npm stage approve <id>"
 
       - name: Create GitHub release
         if: steps.version.outputs.release

@@ -275,7 +275,12 @@ Versions are kept in sync across `extension.toml`, `Cargo.toml`, `Cargo.lock` an
 scripts/bump-version.sh <patch|minor|major|x.y.z>
 ```
 
-Pushing a version change to `main` publishes `takatime-ls` to npm, creates a GitHub release and opens a pull request on [zed-industries/extensions](https://github.com/zed-industries/extensions). A daily workflow bumps the TakaTime binaries as soon as a new upstream release is fully published.
+Pushing a version change to `main` stages `takatime-ls` on npm, creates a GitHub release and opens a pull request on [zed-industries/extensions](https://github.com/zed-industries/extensions). The staged version goes public once a maintainer approves it with 2FA:
+
+```sh
+npm stage list takatime-ls
+npm stage approve <id>
+``` A daily workflow bumps the TakaTime binaries as soon as a new upstream release is fully published.
 
 ## 🙏 Credits
 
