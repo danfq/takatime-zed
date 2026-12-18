@@ -146,6 +146,8 @@ Create a free cluster on [MongoDB Atlas](https://www.mongodb.com/atlas), add a d
 
 By default, the extension installs the latest [`takatime-ls`](https://www.npmjs.com/package/takatime-ls) from npm. To run a specific version instead, for example to stay on one you know works, every [GitHub release](https://github.com/danfq/takatime-zed/releases) also carries the language server as a single file, `takatime-ls.js`.
 
+The extension still has to be [installed](#-installation), as these settings only change what it launches.
+
 1. Download it and check it arrived intact:
 
    ```sh
@@ -170,7 +172,7 @@ By default, the extension installs the latest [`takatime-ls`](https://www.npmjs.
 
 3. Restart the language server (`editor: restart language server`).
 
-This runs it on your own Node.js, so you need Node.js 18 or newer on your `PATH`. To update, download the newer release over the old file. Remove the `lsp.takatime` block to go back to the latest version from npm.
+This runs it on your own Node.js, so you need Node.js 18 or newer on your `PATH`. If Zed can't find it, set `path` to the full path that `which node` prints. To update, download the newer release over the old file. Remove the `lsp.takatime` block to go back to the latest version from npm.
 
 > [!TIP]
 > Releases after v1.1.0 are attested by the workflow that built them. With the [GitHub CLI](https://cli.github.com), check that a file really came from this repository with `gh attestation verify takatime-ls.js -R danfq/takatime-zed`.
