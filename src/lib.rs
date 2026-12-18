@@ -25,8 +25,17 @@ impl zed::Extension for TakaTime {
         let settings = zed::settings::LspSettings::for_worktree("takatime", worktree)?;
         if let Some(binary) = settings.binary {
             if let Some(path) = binary.path {
+                // look up bare names like node on PATH instead of the extension work dir
+                let command = if std::path::Path::new(&path).is_absolute() {
+                    path
+                } else {
+                    worktree
+                        .which(&path)
+                        .ok_or_else(|| format!("{path} not found on PATH"))?
+                };
+
                 return Ok(zed::Command {
-                    command: path,
+                    command,
                     args: binary.arguments.unwrap_or_default(),
                     env: Default::default(),
                 });
